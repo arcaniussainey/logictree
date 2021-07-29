@@ -13,3 +13,5 @@ console.log(x.getValue(env));
 var parser = new (require('./Parser.js').Parser)();
 console.log(parser.parse('(a & b) | !c').getValue(env));
 console.log(parser.parse('1 | 0 & 0').getValue({})); // should be true
+
+console.log(require('./Table.js').truth_table(parser.parse('a ^ b')));
