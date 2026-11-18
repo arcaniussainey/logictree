@@ -1,19 +1,30 @@
 # Logic Trees
 
-Rather than storing an expression as a string we can store each
-    operation as an object containing its operands. The operands may
-    themselves be operations, so we can recursively get a value.
+```text
+1 | 0 & 0        (1 | 0) & 0
 
-        (a & b) | !c
-                |
-           &         !
-         a   b       c
+    |                 &
+   / \               / \
+  1   &             |   0
+     / \           / \
+    0   0         1   0
 
-    For the moment these are all boolean operations. We could use the
-    same structure for numeric expressions, just not the same evaluator.
+   true             false
+```
 
-The parser constructs these from strings (variables are single chars for now). ! has precedence over &, which has precedence over ^ and |, in that order.
+The same three constants occur in the same order. What changed is
+which operation we perform last.
 
-For the truth table we treat each row as a binary number, ie: for 3 vars there are 2^3 rows, and each bit can represent the value of one variable.
+1. [Parser.js](Parser.js) decides the grouping. From tightest to loosest,
+   the operators are `!`, `&`, `^` and `|`. Parentheses override that order.
+2. [Expression.js](Expression.js) evaluates the resulting tree. With
+   `(a & b) | !c` we can keep the tree and change the value of `c`
+   between calls to `getValue`.
+3. [Table.js](Table.js) supplies every assignment. If we number the rows
+   from zero, the bits of the row number already give us the values of
+   the variables. Even a constant has a truth table with one row.
 
-`node main.js` to see some examples, `node test.js` to check the parser.
+Run `node main.js` to compare a hand-built tree with a parsed one.
+The pair above opens [the test suite](test.js). Run `node test.js` to
+check both readings, the XOR table and malformed expressions such as
+`a b`, where a parser might otherwise accept the first variable and stop.
